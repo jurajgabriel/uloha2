@@ -1,0 +1,12 @@
+{
+  "//": "Skopírujte na .claude/settings.local.json - je v .gitignore, patria sem LEN lokálne veci.",
+  "env": {
+    "MCP_FS_ROOT": "D:/@KURZ/uloha2",
+    "MCP_GIT_REPO": "D:/@KURZ/uloha2"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(gh pr:*)"
+    ]
+  }
+}

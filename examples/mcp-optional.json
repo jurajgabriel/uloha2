@@ -1,0 +1,49 @@
+{
+  "//": "Volitelne MCP servery. Vloz vybrany blok do 'mcpServers' v .mcp.json a doplň server do 'enabledMcpjsonServers' v .claude/settings.json. Vsetky tokeny sa citaju z premennych prostredia - do repozitara nikdy nepatria.",
+
+  "mcpServers": {
+    "github": {
+      "//": "Issues, pull requesty, workflow. Vyzaduje GITHUB_PERSONAL_ACCESS_TOKEN (scope: repo, read:org).",
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}"
+      }
+    },
+
+    "playwright": {
+      "//": "Ovladanie prehliadaca - E2E testy, kontrola UI po zmene.",
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"],
+      "env": {}
+    },
+
+    "context7": {
+      "//": "Aktualna dokumentacia kniznic priamo do kontextu. Bez kluca funguje s nizsimi limitmi.",
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "headers": {
+        "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY:-}"
+      }
+    },
+
+    "postgres": {
+      "//": "Read-only pristup k schemam a datam. DATABASE_URL nastav lokalne, nie v repozitari.",
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["postgres-mcp", "--access-mode=restricted"],
+      "env": {
+        "DATABASE_URI": "${DATABASE_URL}"
+      }
+    },
+
+    "time": {
+      "//": "Casove zony a prevody casu - drobnost, ale odstranuje hadanie modelu.",
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["mcp-server-time", "--local-timezone=Europe/Bratislava"],
+      "env": {}
+    }
+  }
+}

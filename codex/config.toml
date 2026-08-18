@@ -1,0 +1,98 @@
+# ---------------------------------------------------------------------------
+# Konfiguracia pre OpenAI Codex  ->  kopiruje sa do ~/.codex/config.toml
+#
+# Zamerne BEZ pluginov a marketplaces - vsetko su MCP servery a skills v suboroch.
+# Ekvivalent .mcp.json + .claude/settings.json na strane Claude Code.
+#
+# Instalacia:  powershell -File scripts/install-codex.ps1
+# ---------------------------------------------------------------------------
+
+model = "gpt-5.5"
+model_reasoning_effort = "high"
+
+# on-request  = agent si vypyta schvalenie, ked ho potrebuje (rozumny default)
+# on-failure  = schvalenie az ked prikaz zlyha v sandboxe
+# never       = plne automaticky beh (len pre CI / jednorazove davky)
+approval_policy = "on-request"
+
+# workspace-write = zapis len do pracovneho adresara, siet vypnuta
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+network_access = false
+writable_roots = []
+
+[tui]
+status_line = ["model-with-reasoning", "current-dir", "git-branch"]
+status_line_use_colors = true
+
+# ---------------------------------------------------------------------------
+# MCP servery - rovnaka sada ako v .mcp.json pre Claude Code
+# ---------------------------------------------------------------------------
+
+# Praca so subormi mimo bezneho nastroja na citanie (presuny, hromadne operacie)
+[mcp_servers.filesystem]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-filesystem", "."]
+startup_timeout_sec = 60
+
+# Git ako nastroje (diff, log, blame) namiesto parsovania vystupu z shellu
+[mcp_servers.git]
+command = "uvx"
+args = ["mcp-server-git", "--repository", "."]
+startup_timeout_sec = 60
+
+# Trvala pamat medzi reláciami - graf entit a vztahov
+[mcp_servers.memory]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-memory"]
+startup_timeout_sec = 60
+
+[mcp_servers.memory.env]
+MEMORY_FILE_PATH = "./.codex-memory.jsonl"
+
+# Struktúrovane uvazovanie po krokoch pri zlozitych ulohach
+[mcp_servers.sequential-thinking]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+startup_timeout_sec = 60
+
+# Stahovanie a prevod webovych stranok na markdown (dokumentacia kniznic)
+[mcp_servers.fetch]
+command = "uvx"
+args = ["mcp-server-fetch"]
+startup_timeout_sec = 60
+
+# ---------------------------------------------------------------------------
+# Profily - prepnutie cez:  codex --profile <nazov>
+# ---------------------------------------------------------------------------
+
+# Rychle, lacne odpovede na drobnosti
+[profiles.rychly]
+model = "gpt-5.5"
+model_reasoning_effort = "low"
+approval_policy = "on-request"
+
+# Zlozita analyza a navrh architektury
+[profiles.hlboky]
+model = "gpt-5.5"
+model_reasoning_effort = "xhigh"
+approval_policy = "on-request"
+
+# Neinteraktivny beh (CI, davkove ulohy) - ziadne otazky, ale aj ziadna siet
+[profiles.ci]
+model = "gpt-5.5"
+model_reasoning_effort = "medium"
+approval_policy = "never"
+sandbox_mode = "workspace-write"
+
+# ---------------------------------------------------------------------------
+# Poznamky
+#
+# 1. Codex nema subagentov ako Claude Code. Delegovanie sa robi cez `codex exec`
+#    - detaily a hotove prikazy su v docs/03-subagenti.md.
+# 2. Skills sa instaluju do ~/.codex/skills/<nazov>/SKILL.md - su to tie iste
+#    subory ako v .claude/skills/, install-codex.ps1 ich skopiruje.
+# 3. Do konfiguracie nepatria ziadne tokeny. Ak server potrebuje kluc, nastav ho
+#    ako premennu prostredia a v config.toml sa naň odkaz cez sekciu [mcp_servers.x.env].
+# ---------------------------------------------------------------------------

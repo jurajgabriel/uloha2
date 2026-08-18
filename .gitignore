@@ -1,0 +1,24 @@
+# Lokálne (neverejné) prepisy nastavení agenta
+.claude/settings.local.json
+.claude/memory.jsonl
+.claude/edit-log.txt
+.claude/logs/
+
+# Tajomstvá – do repozitára NIKDY
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+
+# Runtime
+node_modules/
+__pycache__/
+.venv/
